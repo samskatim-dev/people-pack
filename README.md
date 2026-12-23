@@ -4,17 +4,18 @@ Standalone offline single-file WebGL preview (three.js r157, inlined) with **pro
 
 Same construction style as the Stylized Animal Pack: every character is assembled from smooth procedural parts — body, head, eyes, eyebrows, mouth, helmet/clothes, articulated arms and legs — with PBR-style solid-colour materials (color / roughness / metalness), no textures.
 
-**Characters in the pack (6 planned + Stickman bonus, published one by one for approval):**
+**Characters in the pack (6 planned + Stickman bonus + The Guy, published one by one for approval):**
 
 | # | Character | Status |
 |---|---|---|
 | 1 | Engineer — yellow hard hat, hi-vis orange vest with reflective strips, denim shirt, navy work pants, work boots, rolled blueprint, walkie-talkie | ✅ published |
-| 1b | Stickman — 3D body in the engineer's gear (فخم ١ / Stickman 2.5D): big round white head with thick black outline, two dot eyes, small dot nose, yellow hard hat, hi-vis orange vest with reflective strips, denim shirt, navy work pants, work boots | ✅ published |
-| 2 | Site worker — orange hard hat, reflective orange shirt, tool kit | planned |
-| 3 | Taxi / bus driver — cap, blue shirt | planned |
-| 4 | Kid — red T-shirt, backpack | planned |
-| 5 | Grandma — white hair, shawl, cane | planned |
-| 6 | Seagull (bird character, fits the wind/bridge film) or puppy — pick the better fit | planned |
+| 1b | Stickman — 3D body in the engineer's gear (فخم ١ / Stickman 2.5D): big round white head with thick black outline, two dot eyes, yellow hard hat, hi-vis orange vest with reflective strips, denim shirt, navy work pants, work boots | ✅ published |
+| 2 | The Guy (LAHUA) — premium Roblox-style: layered black hair, full black beard, light-grey LAHUA hoodie with drawstrings & kangaroo pocket, dark jeans, black/white sneakers; dark studio lighting | ✅ published |
+| 3 | Site worker — orange hard hat, reflective orange shirt, tool kit | planned |
+| 4 | Taxi / bus driver — cap, blue shirt | planned |
+| 5 | Kid — red T-shirt, backpack | planned |
+| 6 | Grandma — white hair, shawl, cane | planned |
+| 7 | Seagull (bird character, fits the wind/bridge film) or puppy — pick the better fit | planned |
 
 ## Page features
 

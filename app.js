@@ -32,11 +32,22 @@ controls.maxDistance=14;
 controls.maxPolarAngle=Math.PI*.49;
 controls.update();
 // lights
-scene.add(new THREE.HemisphereLight(0xdceaff,0x66513c,1.9));
+const hemi=new THREE.HemisphereLight(0xdceaff,0x66513c,1.9);scene.add(hemi);
 const key=new THREE.DirectionalLight(0xffe4bf,3.2);key.position.set(4,7,5);key.castShadow=true;
 key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=6;key.shadow.camera.bottom=-6;key.shadow.bias=-0.0005;scene.add(key);
 const rim=new THREE.DirectionalLight(0x8db8ff,2.0);rim.position.set(-5,4,-4);scene.add(rim);
 const fill=new THREE.PointLight(0xffc77d,30,14);fill.position.set(0,3,4);scene.add(fill);
+// per-character lighting mood (defaults = the pack's standard bright studio)
+const MOOD_BASE={bg:0x111827,hemi:1.9,keyColor:0xffe4bf,key:3.2,keyPos:[4,7,5],rimColor:0x8db8ff,rim:2.0,rimPos:[-5,4,-4],fillColor:0xffc77d,fill:30,exposure:1.15};
+function applyMood(m){
+  const c=m||MOOD_BASE;
+  scene.background=new THREE.Color(c.bg);scene.fog=new THREE.Fog(c.bg,12,26);
+  hemi.intensity=c.hemi;
+  key.color.setHex(c.keyColor);key.intensity=c.key;key.position.set(c.keyPos[0],c.keyPos[1],c.keyPos[2]);
+  rim.color.setHex(c.rimColor);rim.intensity=c.rim;rim.position.set(c.rimPos[0],c.rimPos[1],c.rimPos[2]);
+  fill.color.setHex(c.fillColor);fill.intensity=c.fill;
+  renderer.toneMappingExposure=c.exposure;
+}
 // floor & pedestal
 const floorMat=new THREE.MeshStandardMaterial({color:0x202b3e,roughness:.85});
 const floor=new THREE.Mesh(new THREE.CircleGeometry(10,80),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
@@ -86,6 +97,7 @@ function selectCharacter(key){
   current.root.position.set(0,GROUND,0);
   current.root.quaternion.identity();
   scene.add(current.root);
+  applyMood(current.mood||null);
   camera.position.set(current.cam.pos[0],current.cam.pos[1],current.cam.pos[2]);
   controls.target.set(current.cam.target[0],current.cam.target[1],current.cam.target[2]);
   controls.update();
