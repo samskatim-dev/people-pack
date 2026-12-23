@@ -149,8 +149,8 @@ function createPack(THREE){
       const eg=grp(head,'Eye_'+tag,[s*.16,.025,.335]);
       ell(eg,eyeWhite,[0,0,0],[.098,.112,.065],28,'Sclera_'+tag);
       ell(eg,iris,[0,-.005,.045],[.064,.08,.036],22,'Iris_'+tag);
-      elg(eg,pupil,[0,-.005,.068],[.035,.045,.02],16,'Pupil_'+tag);
-      elg(eg,glint,[.022,.035,.083],[.018,.022,.012],12,'Glint_'+tag);
+      ell(eg,pupil,[0,-.005,.068],[.035,.045,.02],16,'Pupil_'+tag);
+      ell(eg,glint,[.022,.035,.083],[.018,.022,.012],12,'Glint_'+tag);
       eyes.push({mesh:eg,sy:1});
       // eyebrow
       const brow=ell(head,hair,[s*.165,.175,.352],[.10,.03,.04],20,'Brow_'+tag);
@@ -406,7 +406,7 @@ function createPack(THREE){
 
     return finish({
       key:'stickman', label:'Stickman', file:'stickman', root:root, pose:pose, blink:eyes,
-      cam:{pos:[0,2.65,5.6]},
+      cam:{pos:[3.9,2.65,5.6],target:[0,1.3,0]},
       facts:'Stickman in engineer gear · big round white head with black outline · two dot eyes · yellow hard hat · hi-vis orange vest with reflective strips · denim shirt · navy work pants · work boots',
       modes:['idle','walk'], billboard:false,
       animated:[upper,head,eyes[0].mesh,eyes[1].mesh,armL.arm,armL.elbow,armR.arm,armR.elbow,legL.leg,legL.knee,legR.leg,legR.knee]
