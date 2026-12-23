@@ -47,7 +47,7 @@ footer{padding:8px 16px;background:#171f31;border-top:1px solid #2b3851;color:#a
 <div class="actions"><button id="animate" aria-pressed="false">Pause animation</button><button id="walk" aria-pressed="false">Walk</button><button id="reset">Reset view</button><button id="export" class="primary">Export GLB</button><button id="share">Share GLB</button><a id="packlink" class="btnlink" href="people/people-pack.zip" download>Pack .zip</a></div></header>
 <nav id="characters" aria-label="Choose a character"></nav>
 <main id="stage"><div id="hint">Drag to rotate · Pinch/scroll to zoom · Right-drag to pan</div><div id="status">Preparing model…</div></main>
-<footer><span id="facts">Stylized people pack · PBR-style materials · Separate articulated parts</span><span>Character 1 of 6 preview · Export creates a reusable .glb model</span></footer>
+<footer><span id="facts">Stylized people pack · PBR-style materials · Separate articulated parts</span><span>Characters 1–2 of 6 preview · Export creates a reusable .glb model</span></footer>
 </div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -4848,6 +4848,7 @@ function selectCharacter(key){
   if(current) scene.remove(current.root);
   current=getInstance(key); currentKey=key;
   current.root.position.set(0,GROUND,0);
+  current.root.quaternion.identity();
   scene.add(current.root);
   camera.position.set(current.cam.pos[0],current.cam.pos[1],current.cam.pos[2]);
   controls.target.set(current.cam.target[0],current.cam.target[1],current.cam.target[2]);
@@ -4875,7 +4876,7 @@ function applyLoop(){
   requestAnimationFrame(applyLoop);
   const dt=Math.min(clock.getDelta(),.05);
   if(running) t+=dt;
-  if(current && !exporting) current.applyPose(t);
+  if(current && !exporting){ current.applyPose(t); if(current.billboard) current.root.quaternion.copy(camera.quaternion); }
   controls.update();
   renderer.render(scene,camera);
 }
@@ -4923,6 +4924,7 @@ function exportCurrent(doDownload){
     const snap=inst.snapshot();
     inst.setMode('idle');
     inst.restPose();
+    if(inst.billboard) inst.root.quaternion.identity();
     inst.root.position.set(0,0,0);
     inst.root.updateMatrixWorld(true);
     const done=function(){
@@ -4982,7 +4984,7 @@ resize();
 // expose for automated checks
 window.__pack={ready:false,keys:order.slice(),select:selectCharacter,setWalk:setWalk,
   exportCurrent:function(){return exportCurrent(false);},
-  state:function(){return {current:currentKey,running:running,walk:walkMode,mode:current?current.getMode():null,glb:window.__lastGlb||null,meshes:current?current.stats.meshes:0,tris:current?current.stats.tris:0};}};
+  state:function(){return {current:currentKey,running:running,walk:walkMode,mode:current?current.getMode():null,billboard:!!(current&&current.billboard),glb:window.__lastGlb||null,meshes:current?current.stats.meshes:0,tris:current?current.stats.tris:0};}};
 
 let startKey=location.hash.replace('#','').replace(/^.*#/,'');
 if(order.indexOf(startKey)<0) startKey=order[0];
