@@ -70,13 +70,13 @@
       "label": "Stickman",
       "file": "stickman.glb",
       "title": "Stylized_Stickman",
-      "bytes": 1240488,
-      "meshes": 44,
+      "bytes": 1255664,
+      "meshes": 45,
       "materials": 14,
-      "nodes": 59,
-      "accessors": 176,
-      "parts": 44,
-      "triangles": 49608,
+      "nodes": 60,
+      "accessors": 180,
+      "parts": 45,
+      "triangles": 50168,
       "modes": [
         "idle",
         "walk"
@@ -124,7 +124,7 @@
         "Neck",
         "Head_Outline",
         "Skull",
-        "Pupil_L"
+        "Nose"
       ]
     }
   ]

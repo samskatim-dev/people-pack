@@ -323,6 +323,7 @@ function createPack(THREE){
     // 2.5D head: black ball with a white face plate pushed forward — reads as a white circle with a thick black outline
     ell(head,ink,[0,0,0],[HEAD_R,HEAD_R,HEAD_R],48,'Head_Outline');
     ell(head,faceMat,[0,0,.10],[.315,.315,.315],48,'Skull');
+    ell(head,ink,[0,-.10,.40],[.042,.05,.032],20,'Nose');
     const eyes=[];
     [-1,1].forEach(function(s){
       const tag=s<0?'L':'R';
