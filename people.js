@@ -149,8 +149,8 @@ function createPack(THREE){
       const eg=grp(head,'Eye_'+tag,[s*.16,.025,.335]);
       ell(eg,eyeWhite,[0,0,0],[.098,.112,.065],28,'Sclera_'+tag);
       ell(eg,iris,[0,-.005,.045],[.064,.08,.036],22,'Iris_'+tag);
-      ell(eg,pupil,[0,-.005,.068],[.035,.045,.02],16,'Pupil_'+tag);
-      ell(eg,glint,[.022,.035,.083],[.018,.022,.012],12,'Glint_'+tag);
+      elg(eg,pupil,[0,-.005,.068],[.035,.045,.02],16,'Pupil_'+tag);
+      elg(eg,glint,[.022,.035,.083],[.018,.022,.012],12,'Glint_'+tag);
       eyes.push({mesh:eg,sy:1});
       // eyebrow
       const brow=ell(head,hair,[s*.165,.175,.352],[.10,.03,.04],20,'Brow_'+tag);
@@ -207,7 +207,7 @@ function createPack(THREE){
       }
       const knee=grp(legG,'Knee_'+side,[0,-.42,0]);
       ell(knee,pants,[0,-.19,0],[.138,.19,.148],28,'Shin_'+side);
-      ell(knee,pantsDark,[0,-.335,0],[.148,.04,.155],20,'Pant_Cuff_'+side);
+      ell(knee,pantsDark,[0,-.335,0],[.148,.04,.155],20,'Pant_Cuffe_'+side);
       ell(knee,boot,[0,-.345,.005],[.155,.12,.175],28,'Boot_Shaft_'+side);
       ell(knee,boot,[0,-.455,.09],[.16,.105,.26],28,'Boot_'+side);
       ell(knee,bootToe,[0,-.475,.275],[.15,.085,.12],22,'Boot_Toe_'+side);
@@ -244,7 +244,7 @@ function createPack(THREE){
         head.rotation.x=-.015+Math.sin(w*2)*.015;
         head.rotation.z=Math.sin(w)*.012;
         armL.arm.rotation.x=BASE.armLx+sw*.13;
-        armL.arm.rotation.z=BASE.armLz+Math.sin(w)*.02;
+        armL.arm.rotation.z=BASE.armLzMath.sin(w)*.02;
         armL.elbow.rotation.x=BASE.elbLx-Math.max(0,-sw)*.08;
         armR.arm.rotation.x=BASE.armRx-sw*.36;
         armR.arm.rotation.z=BASE.armRz;
@@ -280,104 +280,135 @@ function createPack(THREE){
     });
   }
 
-  // ============================================================ STICKMAN (2D cut-out in the 3D scene)
-  // "فخم ١" / Stickman 2.5D look: flat 2D stick figure (billboarded to the camera on the page) —
-  // big round head with a thick ink outline, dot eyes with glints, brows, small smile,
-  // line torso, articulated line arms and legs with round hands and feet. Unlit flat colours.
+
+  // ============================================================ STICKMAN (3D body, engineer gear)
+  // "فخم ١" / Stickman 2.5D: a real 3D body with width — big round white head with a thick black
+  // outline, two dot eyes, chunky capsule limbs — reading as a white circle with a thick black outline
+  // Stickman in engineer gear: yellow hard hat, hi-vis orange vest with reflective strips, denim
+  // shirt, navy work pants, work boots.
   function buildStickman(){
-    const ink=new THREE.MeshBasicMaterial({color:0x17191e});
-    const faceMat=new THREE.MeshBasicMaterial({color:0xfffaf0});
-    const whiteMat=new THREE.MeshBasicMaterial({color:0xffffff});
-    const blushMat=new THREE.MeshBasicMaterial({color:0xffc9b2});
-    const HEAD_Y=1.56;
+    const faceMat=std(0xfbf7ee,.55);
+    const ink=std(0x17191e,.55);
+    const skin=std(0xf2c29d,.58),
+          helmetY=std(0xf7c31e,.34,.06), helmetHi=std(0xffd44a,.3,.08),
+          vest=std(0xff7d1e,.52), vestSeam=std(0xe26a11,.58),
+          strip=std(0xeef2f7,.28,.35),
+          shirt=std(0x4f83b8,.72), shirtDark=std(0x3f6da0,.74),
+          pants=std(0x2f4a73,.76), pantsDark=std(0x28405f,.76),
+          boot=std(0x6d4a30,.55), bootToe=std(0x88613f,.5), sole=std(0x2a241f,.82);
 
     const root=new THREE.Group(); root.name='Stylized_Stickman';
     const upper=grp(root,'UpperBody',[0,0,0]);
 
-    // torso line
-    capsule(upper,ink,[0,.99,0],.042,.40,{cs:8,rs:20},'Body_Line');
+    // ---- torso: chunky 3D body in denim shirt + hi-vis vest ----
+    const torso=grp(upper,'Torso',[0,0,0]);
+    ell(torso,pants,[0,.98,0],[.30,.17,.22],32,'Hips');
+    ell(torso,shirt,[0,1.30,0],[.36,.31,.24],48,'Shirt_Body');
+    ell(torso,shirt,[0,1.49,0],[.38,.13,.22],32,'Shirt_Shoulders');
+    ell(torso,vest,[0,1.28,0],[.395,.27,.265],48,'Safety_Vest');
+    ell(torso,vestSeam,[0,1.08,.17],[.15,.08,.08],20,'Vest_Hem_Front');
+    torus(torso,strip,[0,1.19,0],.315,.028,{rot:[Math.PI/2,0,0],scale:[1.19,.82,1]},'Reflective_Band_Low');
+    torus(torso,strip,[0,1.37,0],.315,.028,{rot:[Math.PI/2,0,0],scale:[1.15,.79,1]},'Reflective_Band_High');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      ell(torso,strip,[s*.16,1.28,.19],[.05,.19,.07],24,'Reflective_Strip_Front_'+tag);
+      ell(torso,strip,[s*.16,1.28,-.19],[.05,.19,.07],24,'Reflective_Strip_Back_'+tag);
+      ell(torso,strip,[s*.315,1.40,0],[.04,.05,.10],20,'Reflective_Strip_Shoulder_'+tag);
+    });
+    ell(upper,skin,[0,1.66,0],[.11,.12,.115],28,'Neck');
 
-    // head (drawn in front of the torso line)
-    const head=grp(upper,'Head',[0,HEAD_Y,.06]);
-    cyl(head,faceMat,[0,0,0],.40,.40,.03,{rot:[Math.PI/2,0,0],seg:56},'Head_Fill');
-    torus(head,ink,[0,0,0],.40,.05,{rs:12,ts:56},'Head_Outline');
+    // ---- head: big round white sphere, thick black outline, two dot eyes, yellow hard hat ----
+    const HEAD_Y=2.01, HEAD_R=.38;
+    const head=grp(upper,'Head',[0,HEAD_Y,0]);
+    // 2.5D head: black ball with a white face plate pushed forward — reads as a white circle with a thick black outline
+    ell(head,ink,[0,0,0],[HEAD_R,HEAD_R,HEAD_R],48,'Head_Outline');
+    ell(head,faceMat,[0,0,.10],[.315,.315,.315],48,'Skull');
     const eyes=[];
     [-1,1].forEach(function(s){
       const tag=s<0?'L':'R';
-      const eg=grp(head,'Eye_'+tag,[s*.145,.055,.045]);
-      ell(eg,ink,[0,0,0],[.052,.066,.028],22,'Pupil_'+tag);
-      ell(eg,whiteMat,[.017,.02,.03],[.015,.018,.01],12,'Glint_'+tag);
+      const eg=grp(head,'Eye_'+tag,[s*.115,.03,.385]);
+      ell(eg,ink,[0,0,0],[.052,.06,.026],22,'Pupil_'+tag);
       eyes.push({mesh:eg,sy:1});
-      capsule(head,ink,[s*.15,.19,.04],.018,.085,{rot:[0,0,s*.06],cs:6,rs:12},'Brow_'+tag);
-      ell(head,blushMat,[s*.235,-.03,.03],[.055,.032,.015],18,'Cheek_'+tag);
     });
-    torus(head,ink,[0,-.15,.04],.095,.024,{rot:[0,0,-Math.PI*.81],scale:[1,.95,.55],rs:8,ts:28,arc:Math.PI*.62},'Mouth_Smile');
+    // yellow hard hat
+    const helmet=grp(head,'Helmet',[0,.21,0]);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI/2),helmetY);
+    dome.position.set(0,.06,0);dome.scale.set(.42,.33,.43);dome.castShadow=true;dome.receiveShadow=true;dome.name='Helmet_Dome';helmet.add(dome);
+    cyl(helmet,helmetY,[0,.06,.012],1,1,.05,{seg:48,scale:[.46,1,.48]},'Helmet_Brim');
+    ell(helmet,helmetY,[0,.05,.425],[.235,.03,.12],28,'Helmet_Visor');
+    capsule(helmet,helmetHi,[0,.39,0],.045,.28,{rot:[Math.PI/2,0,0],rs:16},'Helmet_Ridge');
 
-    // articulated line arms
+    // ---- chunky 3D arms (denim sleeves, skin hands) ----
     function buildArm(side){
       const s=side==='L'?-1:1;
-      const arm=grp(upper,'Arm_'+side,[s*.05,1.14,.025]);
-      capsule(arm,ink,[0,-.13,0],.034,.20,{cs:8,rs:18},'UpperArm_'+side);
-      const elbow=grp(arm,'Elbow_'+side,[0,-.26,0]);
-      capsule(elbow,ink,[0,-.13,0],.032,.20,{cs:8,rs:18},'Forearm_'+side);
-      ell(elbow,ink,[0,-.285,0],[.078,.078,.05],20,'Hand_'+side);
+      const arm=grp(upper,'Arm_'+side,[s*.43,1.46,0]);
+      ell(upper,shirt,[s*.36,1.46,0],[.14,.135,.15],24,'Shoulder_'+side);
+      capsule(arm,shirt,[0,-.14,0],.085,.17,{cs:8,rs:20},'UpperArm_'+side);
+      const elbow=grp(arm,'Elbow_'+side,[0,-.30,0]);
+      capsule(elbow,shirt,[0,-.11,0],.075,.15,{cs:8,rs:20},'Forearm_'+side);
+      ell(elbow,skin,[0,-.245,0],[.09,.095,.095],22,'Hand_'+side);
       return {arm:arm,elbow:elbow};
     }
     const armL=buildArm('L'), armR=buildArm('R');
 
-    // articulated line legs with round feet
+    // ---- chunky 3D legs (navy work pants, brown work boots) ----
     function buildLeg(side){
       const s=side==='L'?-1:1;
-      const legG=grp(root,'Leg_'+side,[s*.11,.78,0]);
-      capsule(legG,ink,[0,-.175,0],.038,.274,{cs:8,rs:18},'Thigh_'+side);
-      const knee=grp(legG,'Knee_'+side,[0,-.35,0]);
-      capsule(knee,ink,[0,-.175,0],.036,.278,{cs:8,rs:18},'Shin_'+side);
-      capsule(knee,ink,[s*.055,-.385,.01],.042,.085,{rot:[0,0,Math.PI/2],cs:8,rs:16},'Foot_'+side);
+      const legG=grp(root,'Leg_'+side,[s*.18,1.00,0]);
+      capsule(legG,pants,[0,-.21,0],.115,.30,{cs:8,rs:20},'Thigh_'+side);
+      const knee=grp(legG,'Knee_'+side,[0,-.42,0]);
+      capsule(knee,pants,[0,-.19,0],.10,.28,{cs:8,rs:20},'Shin_'+side);
+      ell(knee,pantsDark,[0,-.30,0],[.125,.04,.135],20,'Pant_Cuffe_'+side);
+      ell(knee,boot,[0,-.32,.005],[.118,.11,.135],24,'Boot_Shaft_'+side);
+      ell(knee,boot,[0,-.43,.075],[.125,.09,.205],24,'Boot_'+side);
+      ell(knee,bootToe,[0,-.45,.225],[.115,.075,.105],20,'Boot_Toe_'+side);
+      ell(knee,sole,[0,-.52,.09],[.135,.03,.235],20,'Boot_Sole_'+side);
       return {leg:legG,knee:knee};
     }
     const legL=buildLeg('L'), legR=buildLeg('R');
 
-    // base (rest) pose: arms hang slightly out, elbows a touch in
-    armL.arm.rotation.z=-.32; armL.elbow.rotation.z=.16;
-    armR.arm.rotation.z=.32;  armR.elbow.rotation.z=-.16;
+    // base (rest) pose: arms hang slightly out
+    armL.arm.rotation.z=-.30; armL.elbow.rotation.z=.14;
+    armR.arm.rotation.z=.30;  armR.elbow.rotation.z=-.14;
 
     function pose(time,mode){
       const walking = mode==='walk';
-      const w = time*5.4;
+      const w = time*5.0;
       if(walking){
         const sw=Math.sin(w), cw=Math.cos(w);
-        legL.leg.rotation.z= sw*.52; legR.leg.rotation.z=-sw*.52;
-        legL.knee.rotation.z=-cw*.55; legR.knee.rotation.z= cw*.55;
-        upper.position.y=Math.sin(w*2)*.03;
-        upper.rotation.z=sw*.035;
-        head.position.y=HEAD_Y+Math.sin(w*2)*.01;
-        head.rotation.z=-sw*.03;
-        armL.arm.rotation.z=-.32-sw*.46;
-        armR.arm.rotation.z= .32-sw*.46;
-        armL.elbow.rotation.z=.16-Math.max(0,sw)*.22;
-        armR.elbow.rotation.z=-.16+Math.max(0,sw)*.22;
+        legL.leg.rotation.x=-sw*.50; legR.leg.rotation.x= sw*.50;
+        legL.knee.rotation.x=Math.pow(Math.max(0,cw),1.2)*.80;
+        legR.knee.rotation.x=Math.pow(Math.max(0,-cw),1.2)*.80;
+        upper.position.y=Math.sin(w*2)*.028;
+        upper.rotation.x=.03;
+        upper.rotation.z=Math.sin(w)*.02;
+        head.rotation.z=Math.sin(w)*.02 - sw*.03;
+        armL.arm.rotation.x= sw*.42;
+        armR.arm.rotation.x=-sw*.42;
+        armL.elbow.rotation.z=.14+Math.max(0,sw)*.10;
+        armR.elbow.rotation.z=-.14-Math.max(0,sw)*.10;
         blinkAt(eyes,time,3.5);
       }else{
         const br=Math.sin(time*1.6);
-        legL.leg.rotation.z=0; legR.leg.rotation.z=0;
-        legL.knee.rotation.z=0; legR.knee.rotation.z=0;
-        upper.position.y=br*.012;
+        legL.leg.rotation.x=0; legR.leg.rotation.x=0;
+        legL.knee.rotation.x=0; legR.knee.rotation.x=0;
+        upper.position.y=br*.014;
         upper.rotation.z=Math.sin(time*.9)*.012;
-        head.position.y=HEAD_Y+Math.sin(time*1.6+.3)*.006;
-        head.rotation.z=Math.sin(time*1.7)*.035;
-        armL.arm.rotation.z=-.32+br*.035;
-        armR.arm.rotation.z= .32-br*.035;
-        armL.elbow.rotation.z=.16+Math.sin(time*1.6+.5)*.03;
-        armR.elbow.rotation.z=-.16-Math.sin(time*1.6+.5)*.03;
+        head.rotation.y=Math.sin(time*.8)*.06;
+        head.rotation.z=Math.sin(time*1.7)*.02;
+        armL.arm.rotation.x=br*.04;
+        armR.arm.rotation.x=-br*.04;
+        armL.arm.rotation.z=-.30+br*.02;
+        armR.arm.rotation.z= .30-br*.02;
         blinkAt(eyes,time,3.5);
       }
     }
 
     return finish({
       key:'stickman', label:'Stickman', file:'stickman', root:root, pose:pose, blink:eyes,
-      cam:{pos:[3.4,2.25,4.95],target:[0,1.12,0]},
-      facts:'2D stickman in the 3D scene · round head with thick ink outline · dot eyes, brows, smile · line body · articulated line arms and legs · billboarded to camera',
-      modes:['idle','walk'], billboard:true,
+      cam:{pos:[0,2.65,5.6]},
+      facts:'Stickman in engineer gear · big round white head with black outline · two dot eyes · yellow hard hat · hi-vis orange vest with reflective strips · denim shirt · navy work pants · work boots',
+      modes:['idle','walk'], billboard:false,
       animated:[upper,head,eyes[0].mesh,eyes[1].mesh,armL.arm,armL.elbow,armR.arm,armR.elbow,legL.leg,legL.knee,legR.leg,legR.knee]
     });
   }

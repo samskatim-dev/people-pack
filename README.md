@@ -9,7 +9,7 @@ Same construction style as the Stylized Animal Pack: every character is assemble
 | # | Character | Status |
 |---|---|---|
 | 1 | Engineer — yellow hard hat, hi-vis orange vest with reflective strips, denim shirt, navy work pants, work boots, rolled blueprint, walkie-talkie | ✅ published |
-| 1b | Stickman — 2D stick figure in the 3D scene (فخم ١ / Stickman 2.5D): round head with thick ink outline, dot eyes + brows + smile, line body, articulated line arms and legs, billboarded to the camera | ✅ published |
+| 1b | Stickman — 3D body in the engineer's gear (فخم ١ / Stickman 2.5D): big round white head with thick black outline, two dot eyes, yellow hard hat, hi-vis orange vest with reflective strips, denim shirt, navy work pants, work boots | ✅ published |
 | 2 | Site worker — orange hard hat, reflective orange shirt, tool kit | planned |
 | 3 | Taxi / bus driver — cap, blue shirt | planned |
 | 4 | Kid — red T-shirt, backpack | planned |
