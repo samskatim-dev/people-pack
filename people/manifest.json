@@ -1,0 +1,69 @@
+{
+  "name": "Stylized People Pack",
+  "generator": "procedural three.js builders (offline)",
+  "units": "meters (characters stand on y=0, face +Z)",
+  "characters": [
+    {
+      "key": "engineer",
+      "label": "Engineer",
+      "file": "engineer.glb",
+      "title": "Stylized_Engineer",
+      "bytes": 1841248,
+      "meshes": 87,
+      "materials": 31,
+      "nodes": 106,
+      "accessors": 348,
+      "parts": 87,
+      "triangles": 70792,
+      "modes": [
+        "idle",
+        "walk"
+      ],
+      "bbox": {
+        "min": [
+          -0.757,
+          0,
+          -0.5
+        ],
+        "max": [
+          0.595,
+          2.66,
+          0.63
+        ]
+      },
+      "camera": {
+        "pos": [
+          4.1,
+          2.75,
+          5.85
+        ],
+        "target": [
+          0,
+          1.32,
+          0
+        ]
+      },
+      "facts": "Site engineer · yellow hard hat · hi-vis orange vest with reflective strips · denim shirt · navy work pants · work boots · rolled blueprint · walkie-talkie",
+      "nodeNames_sample": [
+        "Hips",
+        "Shirt_Body",
+        "Shirt_Shoulders",
+        "Shirt_V_Neck",
+        "Shirt_Collar",
+        "Safety_Vest",
+        "Vest_Hem_Front",
+        "Reflective_Band_Low",
+        "Reflective_Band_High",
+        "Reflective_Strip_Front_L",
+        "Reflective_Strip_Back_L",
+        "Reflective_Strip_Shoulder_L",
+        "Reflective_Strip_Front_R",
+        "Reflective_Strip_Back_R",
+        "Reflective_Strip_Shoulder_R",
+        "Belt",
+        "Belt_Buckle",
+        "Radio_Body"
+      ]
+    }
+  ]
+}
