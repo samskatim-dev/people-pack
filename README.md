@@ -19,7 +19,7 @@ Same construction style as the Stylized Animal Pack: every character is assemble
 ## Page features
 
 - Character selector, Orbit controls, **Pause animation**, **Walk / Stop walking** (legs swing, knees bend, arms counter-swing), **Reset view**, **Export GLB**, Share GLB, **Pack .zip**.
-- Idle animation: breathing, head look, arm sway, blink. Stickman is a flat 2D cut-out billboarded to the camera (always faces the viewer while orbiting).
+- Idle animation: breathing, head look, arm sway, blink.
 - Export downloads the selected character as a valid glTF 2.0 binary (`<key>.glb`, rest pose, named articulated parts).
 - Pre-exported models live in `people/*.glb`; `people/people-pack.zip` bundles them + `manifest.json` + `README.txt`.
 
@@ -27,9 +27,9 @@ Same construction style as the Stylized Animal Pack: every character is assemble
 
 | Path | What |
 |---|---|
-| `index.html` | Built standalone page (offline, single file, ~764 KB) |
+| `index.html` | Built standalone page (offline, single file, ~760 KB) |
 | `people.js` | Procedural builders for the characters (shared with the Node exporter) |
-| `app.js` | Scene, lights, pedestal, animation loop, UI, billboard, GLB export |
+| `app.js` | Scene, lights, pedestal, animation loop, UI, GLB export |
 | `template.html` | HTML/CSS shell used by the build |
 | `build.js` | Inlines three.js + OrbitControls + GLTFExporter + people.js + app.js into `index.html` |
 | `deps.js` | three r157 + OrbitControls + GLTFExporter loader (`deps/`, git-ignored) |
@@ -37,6 +37,7 @@ Same construction style as the Stylized Animal Pack: every character is assemble
 | `zip_pack.py` | Packs the GLBs + manifest into `people/people-pack.zip` |
 | `scripts/ci_build.js` | Runs the whole pipeline (deps → index.html → GLBs → zip) in CI |
 | `smoke_node.js` | Headless smoke test (selector, walk toggle, GLB export) |
+| `screenshots/` | 1920×1080 preview captures + cover |
 | `people/*.glb` | Exported glTF 2.0 binaries |
 | `people/people-pack.zip` | Pack download |
 
