@@ -4409,6 +4409,25 @@ function createPack(THREE){
     if(opt.scale)m.scale.set(opt.scale[0],opt.scale[1],opt.scale[2]);
     m.castShadow=true;m.receiveShadow=true;if(name)m.name=name;parent.add(m);return m;
   }
+  function rod(parent,mat,a,b,r,opt,name){
+    opt=opt||{};
+    const A=new THREE.Vector3(a[0],a[1],a[2]), B=new THREE.Vector3(b[0],b[1],b[2]);
+    const dir=new THREE.Vector3().subVectors(B,A);
+    const len=dir.length();
+    let g;
+    if(opt.caps===false){ g=new THREE.CylinderGeometry(r,r,len,opt.seg||10,1,false); }
+    else { g=new THREE.CapsuleGeometry(r,Math.max(0.0001,len-2*r),opt.cs||5,opt.seg||12); }
+    const m=new THREE.Mesh(g,mat);
+    m.position.copy(A).addScaledVector(dir,.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
+    m.castShadow=true;m.receiveShadow=true;if(name)m.name=name;parent.add(m);return m;
+  }
+  function box(parent,mat,pos,size,rot,name){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(size[0],size[1],size[2]),mat);
+    m.position.set(pos[0],pos[1],pos[2]);
+    if(rot)m.rotation.set(rot[0],rot[1],rot[2]);
+    m.castShadow=true;m.receiveShadow=true;if(name)m.name=name;parent.add(m);return m;
+  }
   function blinkAt(eyes,time,period){
     const bp=time%period; let k=1;
     if(bp>period-.38&&bp<period-.20){ k=1-.9*Math.sin((bp-(period-.38))/.18*Math.PI); }
@@ -4429,6 +4448,7 @@ function createPack(THREE){
       cam:cfg.cam, facts:cfg.facts, stats:{meshes:meshes,tris:Math.round(tris)},
       modes:cfg.modes||['idle'],
       billboard:!!cfg.billboard,
+      mood:cfg.mood||null,
       setMode:function(m){ mode=(m==='walk'&&cfg.modes&&cfg.modes.indexOf('walk')>=0)?'walk':'idle'; },
       getMode:function(){ return mode; },
       applyPose:function(time){ cfg.pose(time,mode); },
@@ -4572,7 +4592,7 @@ function createPack(THREE){
       }
       const knee=grp(legG,'Knee_'+side,[0,-.42,0]);
       ell(knee,pants,[0,-.19,0],[.138,.19,.148],28,'Shin_'+side);
-      ell(knee,pantsDark,[0,-.335,0],[.148,.04,.155],20,'Pant_Cuffe_'+side);
+      ell(knee,pantsDark,[0,-.335,0],[.148,.04,.155],20,'Pant_Cuff_'+side);
       ell(knee,boot,[0,-.345,.005],[.155,.12,.175],28,'Boot_Shaft_'+side);
       ell(knee,boot,[0,-.455,.09],[.16,.105,.26],28,'Boot_'+side);
       ell(knee,bootToe,[0,-.475,.275],[.15,.085,.12],22,'Boot_Toe_'+side);
@@ -4609,7 +4629,7 @@ function createPack(THREE){
         head.rotation.x=-.015+Math.sin(w*2)*.015;
         head.rotation.z=Math.sin(w)*.012;
         armL.arm.rotation.x=BASE.armLx+sw*.13;
-        armL.arm.rotation.z=BASE.armLzMath.sin(w)*.02;
+        armL.arm.rotation.z=BASE.armLz+Math.sin(w)*.02;
         armL.elbow.rotation.x=BASE.elbLx-Math.max(0,-sw)*.08;
         armR.arm.rotation.x=BASE.armRx-sw*.36;
         armR.arm.rotation.z=BASE.armRz;
@@ -4648,9 +4668,8 @@ function createPack(THREE){
 
   // ============================================================ STICKMAN (3D body, engineer gear)
   // "فخم ١" / Stickman 2.5D: a real 3D body with width — big round white head with a thick black
-  // outline, two dot eyes, chunky capsule limbs — reading as a white circle with a thick black outline
-  // Stickman in engineer gear: yellow hard hat, hi-vis orange vest with reflective strips, denim
-  // shirt, navy work pants, work boots.
+  // outline, two dot eyes, chunky capsule limbs — wearing the engineer's outfit: yellow hard hat,
+  // hi-vis orange vest with reflective strips, denim shirt, navy work pants, work boots.
   function buildStickman(){
     const faceMat=std(0xfbf7ee,.55);
     const ink=std(0x17191e,.55);
@@ -4724,7 +4743,7 @@ function createPack(THREE){
       capsule(legG,pants,[0,-.21,0],.115,.30,{cs:8,rs:20},'Thigh_'+side);
       const knee=grp(legG,'Knee_'+side,[0,-.42,0]);
       capsule(knee,pants,[0,-.19,0],.10,.28,{cs:8,rs:20},'Shin_'+side);
-      ell(knee,pantsDark,[0,-.30,0],[.125,.04,.135],20,'Pant_Cuffe_'+side);
+      ell(knee,pantsDark,[0,-.30,0],[.125,.04,.135],20,'Pant_Cuff_'+side);
       ell(knee,boot,[0,-.32,.005],[.118,.11,.135],24,'Boot_Shaft_'+side);
       ell(knee,boot,[0,-.43,.075],[.125,.09,.205],24,'Boot_'+side);
       ell(knee,bootToe,[0,-.45,.225],[.115,.075,.105],20,'Boot_Toe_'+side);
@@ -4779,10 +4798,269 @@ function createPack(THREE){
     });
   }
 
+
+  // ============================================================ THE GUY (premium Roblox-style)
+  // Young man: black layered hair, full black beard, light-grey LAHUA hoodie (drawstrings, kangaroo
+  // pocket, ribbed hem & cuffs), dark jeans with pockets & stitching, black/white sneakers.
+  // Cartoon proportions: big head, chunky torso, simplified hands.
+  function buildGuy(){
+    const skin=std(0xe9b48d,.55), skinShade=std(0xd89d75,.6), skinDark=std(0xc2885f,.62), blushM=std(0xdfa887,.62),
+          hair=std(0x191411,.52), hairMid=std(0x231b16,.5), hairHi=std(0x46382c,.46),
+          beard=std(0x1a1512,.62), beardHi=std(0x2c221c,.6),
+          browM=std(0x15100d,.6),
+          eyeWhite=std(0xf8f6f2,.22), iris=std(0x3a2314,.16), pupil=std(0x0c0805,.1), glint=std(0xffffff,.05),
+          lip=std(0xc57e69,.55), mouthM=std(0x5a3228,.55),
+          hoodie=std(0xc6cad1,.88), hoodieShade=std(0xa9aeb7,.9), hoodieHi=std(0xdadde2,.86), hoodieSeam=std(0x979da7,.9),
+          navy=std(0x1b2947,.8),
+          denim=std(0x1c2433,.86), denimHi=std(0x27324a,.84), denimDark=std(0x131a26,.88), stitch=std(0x3c4a66,.8),
+          shoe=std(0x17191d,.48,.05), shoeHi=std(0x24272d,.46,.05), white=std(0xf0f0ec,.42), sole=std(0xe6e6e2,.6), lace=std(0xf5f5f2,.55);
+
+    const root=new THREE.Group(); root.name='Stylized_TheGuy';
+    const upper=grp(root,'UpperBody',[0,0,0]);
+
+    // ---- torso: jeans hips + hoodie ----
+    const torso=grp(upper,'Torso',[0,0,0]);
+    ell(torso,denim,[0,.94,0],[.34,.20,.25],40,'Jeans_Hips');
+    // jeans pocket seams + fly on the hips
+    rod(torso,stitch,[0,.985,.248],[0,.865,.26],.006,{caps:false,seg:8},'Jeans_Fly_Seam');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      rod(torso,stitch,[s*.255,.955,.178],[s*.165,.865,.242],.006,{caps:false,seg:8},'Jeans_Pocket_Seam_'+tag);
+      rod(torso,stitch,[s*.325,.92,.02],[s*.33,.80,.02],.006,{caps:false,seg:8},'Jeans_Side_Seam_'+tag);
+    });
+    ell(torso,hoodie,[0,1.30,0],[.47,.34,.30],48,'Hoodie_Body');
+    ell(torso,hoodie,[0,1.48,0],[.485,.17,.29],40,'Hoodie_Shoulders');
+    ell(torso,hoodie,[0,1.14,0],[.435,.20,.29],40,'Hoodie_Belly');
+    // ribbed hem
+    torus(torso,hoodieShade,[0,1.045,0],.31,.048,{rot:[Math.PI/2,0,0],scale:[1.36,.85,1.05],rs:10,ts:56},'Hoodie_Hem_Rib');
+    // kangaroo pocket + seams
+    ell(torso,hoodieHi,[0,1.10,.255],[.30,.13,.085],36,'Hoodie_Pocket');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      rod(torso,hoodieSeam,[s*.25,1.19,.29],[s*.19,1.05,.335],.011,{caps:false,seg:8},'Hoodie_Pocket_Seam_'+tag);
+    });
+    // hood: thick rolled collar + hood resting behind the neck
+    ell(torso,hoodieShade,[0,1.56,-.20],[.30,.14,.115],36,'Hood_Back');
+    torus(torso,hoodieShade,[0,1.60,-.015],.20,.07,{rot:[Math.PI/2,0,0],scale:[1.12,.95,1.22],rs:12,ts:48},'Hood_Collar');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      ell(torso,hoodie,[s*.125,1.585,.20],[.105,.08,.085],24,'Hood_Front_Fold_'+tag);
+      ell(torso,hoodieHi,[s*.05,1.62,.19],[.05,.05,.05],16,'Hood_Front_Edge_'+tag);
+    });
+    // drawstrings with knotted tips
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      rod(torso,hoodieHi,[s*.072,1.575,.235],[s*.105,1.30,.305],.013,{seg:10},'Drawstring_'+tag);
+      ell(torso,hoodieShade,[s*.106,1.278,.308],[.02,.03,.02],12,'Drawstring_Tip_'+tag);
+    });
+
+    // ---- chest print: LAHUA in arched block letters + navy pill bar ----
+    const print=grp(torso,'Chest_Print',[0,0,0]);
+    function chestZ(x,y){
+      const u=Math.max(0,1-Math.pow(x/.47,2)-Math.pow((y-1.32)/.34,2));
+      return .30*Math.sqrt(Math.max(.06,u));
+    }
+    const PW=.11, PH=.168, PR=.021, PRAD=1.0, PRINT_BASE=1.295;
+    const PL=['L','A','H','U','A'];
+    const totalW=PL.length*PW+(PL.length-1)*.028;
+    const span=2*Math.asin(totalW/(2*PRAD));
+    const yArc=PRINT_BASE-PRAD;
+    const STROKES={
+      L:[[[0,PH],[0,.015]],[[0,.015],[PW*.88,.015]]],
+      A:[[[0,0],[PW*.5,PH]],[[PW*.5,PH],[PW,0]],[[PW*.24,PH*.36],[PW*.76,PH*.36]]],
+      H:[[[0,0],[0,PH]],[[PW,0],[PW,PH]],[[0,PH*.5],[PW,PH*.5]]],
+      U:[[[0,PH],[0,PH*.24]],[[PW,PH],[PW,PH*.24]],[[0,PH*.24],[PW*.27,0]],[[PW*.27,0],[PW*.73,0]],[[PW*.73,0],[PW,PH*.24]]]
+    };
+    PL.forEach(function(ch,i){
+      const th=-span/2+(i+.5)*span/PL.length;
+      const c=Math.cos(th), s=Math.sin(th);
+      function P3(u,v){
+        const lx=u-PW/2, ly=v;
+        const px=PRAD*s+lx*c+ly*s;
+        const py=yArc+PRAD*c-lx*s+ly*c;
+        return [px,py,chestZ(px,py)+.006];
+      }
+      (STROKES[ch]||[]).forEach(function(st,k){
+        rod(print,navy,P3(st[0][0],st[0][1]),P3(st[1][0],st[1][1]),PR,{seg:10,cs:5},'Print_'+ch+'_'+(i+1)+'_'+k);
+      });
+    });
+    ell(print,navy,[0,1.202,.305],[.086,.036,.022],22,'Print_Bar');
+
+    ell(upper,skin,[0,1.70,0],[.135,.14,.135],28,'Neck');
+
+    // ---- head ----
+    const head=grp(upper,'Head',[0,1.995,.015]);
+    head.scale.setScalar(1.05);
+    ell(head,skin,[0,0,0],[.40,.41,.385],48,'Skull');
+    ell(head,skin,[0,-.13,.07],[.325,.25,.30],40,'Jaw');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      ell(head,skin,[s*.405,-.025,-.01],[.078,.105,.068],24,'Ear_'+tag);
+      ell(head,skinShade,[s*.433,-.02,.016],[.038,.066,.028],16,'Ear_Inner_'+tag);
+      ell(head,blushM,[s*.235,-.095,.302],[.055,.034,.022],16,'Cheek_'+tag);
+    });
+    // nose
+    ell(head,skin,[0,-.03,.375],[.046,.064,.058],24,'Nose_Bridge');
+    ell(head,skin,[0,-.078,.408],[.043,.036,.04],20,'Nose_Tip');
+    ell(head,skinShade,[0,-.096,.414],[.024,.014,.016],12,'Nostril_Shade');
+
+    // eyes (groups so a blink squashes the whole eye)
+    const eyes=[];
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      const eg=grp(head,'Eye_'+tag,[s*.155,.035,.328]);
+      ell(eg,eyeWhite,[0,0,0],[.092,.096,.062],28,'Sclera_'+tag);
+      ell(eg,iris,[0,-.008,.04],[.06,.072,.036],24,'Iris_'+tag);
+      ell(eg,pupil,[0,-.008,.062],[.034,.042,.022],18,'Pupil_'+tag);
+      ell(eg,glint,[.021,.022,.078],[.017,.019,.012],12,'Glint_'+tag);
+      ell(eg,glint,[-.015,-.028,.076],[.008,.009,.008],10,'Glint_Small_'+tag);
+      eyes.push({mesh:eg,sy:1});
+      // thick dark eyebrows
+      const brow=ell(head,browM,[s*.165,.2,.332],[.112,.036,.052],22,'Brow_'+tag);
+      brow.rotation.set(0,s*.16,s*.13);
+    });
+    // friendly closed-mouth smile
+    torus(head,mouthM,[0,-.15,.372],.088,.015,{rot:[0,0,-Math.PI*.889],scale:[1,.85,.55],rs:8,ts:28,arc:Math.PI*.78},'Mouth_Smile');
+    ell(head,lip,[0,-.202,.362],[.058,.015,.026],16,'Lower_Lip');
+
+    // full black beard (short boxed shape hugging the jaw)
+    const beardG=grp(head,'Beard',[0,0,0]);
+    ell(beardG,beard,[0,-.318,.18],[.166,.112,.158],32,'Beard_Chin');
+    ell(beardG,beard,[0,-.285,.02],[.275,.11,.20],32,'Beard_Jaw_Wrap');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      ell(beardG,beard,[s*.232,-.215,.085],[.085,.125,.155],28,'Beard_Jaw_Side_'+tag);
+      ell(beardG,beard,[s*.29,-.16,.115],[.05,.09,.13],24,'Beard_Cheek_'+tag);
+      ell(beardG,hair,[s*.365,.03,.06],[.04,.095,.075],24,'Sideburn_'+tag);
+      const mst=ell(beardG,beard,[s*.066,-.09,.36],[.072,.026,.04],20,'Mustache_'+tag);
+      mst.rotation.z=-s*.18;
+    });
+    ell(beardG,beard,[0,-.255,.352],[.062,.045,.03],18,'Beard_Under_Lip');
+    ell(beardG,beardHi,[-.07,-.345,.30],[.04,.05,.03],14,'Beard_Tuft_L');
+    ell(beardG,beardHi,[.07,-.345,.30],[.04,.05,.03],14,'Beard_Tuft_R');
+
+    // layered black hair with a swept quiff and lighter highlight strands
+    const hairG=grp(head,'Hair',[0,0,0]);
+    ell(hairG,hair,[0,.29,-.06],[.405,.17,.375],44,'Hair_Cap');
+    ell(hairG,hair,[0,.05,-.17],[.365,.30,.235],36,'Hair_Back');
+    ell(hairG,hair,[0,-.15,-.14],[.28,.12,.16],28,'Hair_Nape');
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      ell(hairG,hair,[s*.368,.23,-.08],[.055,.115,.19],26,'Hair_Side_'+tag);
+    });
+    ell(hairG,hair,[0,.43,-.02],[.33,.12,.30],36,'Hair_Crown');
+    const lk0=ell(hairG,hair,[-.02,.48,.08],[.30,.12,.20],30,'Hair_Quiff_Base');
+    const lk1=ell(hairG,hair,[.14,.48,.23],[.15,.08,.10],26,'Hair_Lock_R'); lk1.rotation.z=.08;
+    const lk2=ell(hairG,hair,[-.08,.50,.25],[.18,.085,.10],26,'Hair_Lock_C'); lk2.rotation.z=.35;
+    const lk3=ell(hairG,hair,[-.27,.44,.24],[.12,.07,.09],24,'Hair_Lock_Tip'); lk3.rotation.z=.85;
+    const lk4=ell(hairG,hair,[.03,.56,.04],[.20,.06,.14],26,'Hair_Crest'); lk4.rotation.z=.20;
+    const lk5=ell(hairG,hair,[-.17,.37,.295],[.10,.05,.06],22,'Hair_Fringe_L'); lk5.rotation.z=.72;
+    const h1=ell(hairG,hairHi,[.0,.53,.16],[.13,.024,.05],18,'Hair_Highlight_1'); h1.rotation.z=.24;
+    const h2=ell(hairG,hairHi,[-.16,.49,.22],[.09,.022,.04],16,'Hair_Highlight_2'); h2.rotation.z=.5;
+    const h3=ell(hairG,hairHi,[.17,.48,.19],[.08,.022,.04],16,'Hair_Highlight_3'); h3.rotation.z=.05;
+
+    // ---- arms (hoodie sleeves, ribbed cuffs, simplified skin hands) ----
+    function buildArm(side){
+      const s=side==='L'?-1:1;
+      const arm=grp(upper,'Arm_'+side,[s*.47,1.46,0]);
+      ell(upper,hoodie,[s*.43,1.45,0],[.125,.15,.15],26,'Shoulder_'+side);
+      ell(arm,hoodie,[0,-.155,0],[.13,.20,.145],28,'UpperArm_'+side);
+      const elbow=grp(arm,'Elbow_'+side,[0,-.325,0]);
+      ell(elbow,hoodie,[0,-.105,0],[.115,.17,.13],26,'Forearm_'+side);
+      torus(elbow,hoodieShade,[0,-.275,0],.088,.032,{rot:[Math.PI/2,0,0],rs:10,ts:32},'Sleeve_Cuff_'+side);
+      const hand=grp(elbow,'Hand_'+side,[0,-.315,0]);
+      ell(hand,skin,[0,-.045,.005],[.11,.10,.12],26,'Palm_'+side);
+      ell(hand,skin,[0,-.135,.02],[.104,.072,.125],24,'Fingers_'+side);
+      const th=ell(hand,skin,[-s*.095,-.03,.065],[.042,.072,.05],18,'Thumb_'+side);
+      th.rotation.z=s*.35;
+      return {arm:arm,elbow:elbow,hand:hand};
+    }
+    const armL=buildArm('L'), armR=buildArm('R');
+
+    // ---- legs (dark jeans with seams, black/white sneakers) ----
+    function buildLeg(side){
+      const s=side==='L'?-1:1;
+      const legG=grp(root,'Leg_'+side,[s*.205,.87,0]);
+      ell(legG,denim,[0,-.185,0],[.172,.235,.188],34,'Thigh_'+side);
+      rod(legG,stitch,[s*.165,-.02,.015],[s*.148,-.33,.015],.006,{caps:false,seg:8},'Jeans_Thigh_Seam_'+side);
+      const knee=grp(legG,'Knee_'+side,[0,-.37,0]);
+      ell(knee,denim,[0,-.155,0],[.152,.175,.162],30,'Shin_'+side);
+      ell(knee,denimDark,[0,-.285,0],[.16,.042,.17],22,'Jeans_Cuff_'+side);
+      rod(knee,stitch,[s*.148,-.04,.02],[s*.143,-.26,.02],.006,{caps:false,seg:8},'Jeans_Shin_Seam_'+side);
+      const shoeG=grp(knee,'Shoe_'+side,[0,-.325,0]);
+      ell(shoeG,shoe,[0,-.052,.06],[.16,.105,.245],30,'Sneaker_Upper_'+side);
+      ell(shoeG,white,[0,-.075,.235],[.15,.088,.115],26,'Sneaker_Toe_Cap_'+side);
+      ell(shoeG,sole,[0,-.124,.078],[.178,.052,.285],30,'Sneaker_Sole_'+side);
+      ell(shoeG,white,[0,-.038,-.15],[.092,.064,.032],18,'Sneaker_Heel_Tab_'+side);
+      ell(shoeG,shoe,[0,.008,.12],[.078,.052,.108],20,'Sneaker_Tongue_'+side);
+      rod(shoeG,lace,[-.08,.026,.105],[.08,.026,.105],.012,{caps:false,seg:8},'Sneaker_Lace_1_'+side);
+      rod(shoeG,lace,[-.08,.002,.15],[.08,.002,.15],.012,{caps:false,seg:8},'Sneaker_Lace_2_'+side);
+      rod(shoeG,lace,[-.078,-.024,.195],[.078,-.024,.195],.012,{caps:false,seg:8},'Sneaker_Lace_3_'+side);
+      return {leg:legG,knee:knee,shoe:shoeG};
+    }
+    const legL=buildLeg('L'), legR=buildLeg('R');
+
+    // ---- base (rest) pose: relaxed stance, arms slightly out ----
+    armL.arm.rotation.set(-.04,0,-.20); armL.elbow.rotation.x=-.22;
+    armR.arm.rotation.set(-.04,0,.20);  armR.elbow.rotation.x=-.22;
+
+    function pose(time,mode){
+      const walking=mode==='walk';
+      const w=time*4.8;
+      if(walking){
+        const sw=Math.sin(w), cw=Math.cos(w);
+        legL.leg.rotation.x=-sw*.50; legR.leg.rotation.x=sw*.50;
+        legL.knee.rotation.x=Math.pow(Math.max(0,cw),1.2)*.82;
+        legR.knee.rotation.x=Math.pow(Math.max(0,-cw),1.2)*.82;
+        upper.position.y=Math.sin(w*2)*.024;
+        upper.rotation.x=.035;
+        upper.rotation.y=-sw*.05;
+        upper.rotation.z=Math.sin(w)*.015;
+        head.rotation.y=Math.sin(w*.5)*.05-sw*.03;
+        head.rotation.x=-.015+Math.sin(w*2)*.015;
+        head.rotation.z=Math.sin(w)*.012;
+        armL.arm.rotation.x=-.04+sw*.40;
+        armL.arm.rotation.z=-.20+Math.sin(w)*.02;
+        armL.elbow.rotation.x=-.22-Math.max(0,-sw)*.22;
+        armR.arm.rotation.x=-.04-sw*.40;
+        armR.arm.rotation.z=.20-Math.sin(w)*.02;
+        armR.elbow.rotation.x=-.22-Math.max(0,sw)*.22;
+        blinkAt(eyes,time,5.1);
+      }else{
+        const br=Math.sin(time*1.5);
+        legL.leg.rotation.x=0; legR.leg.rotation.x=0;
+        legL.knee.rotation.x=0; legR.knee.rotation.x=0;
+        upper.position.y=br*.012;
+        upper.rotation.x=Math.sin(time*1.2)*.006;
+        upper.rotation.y=Math.sin(time*.55)*.02;
+        upper.rotation.z=Math.sin(time*.9)*.01;
+        head.rotation.y=Math.sin(time*1.0)*.09;
+        head.rotation.x=Math.sin(time*1.35)*.02;
+        head.rotation.z=Math.sin(time*1.7)*.015;
+        armL.arm.rotation.x=-.04+br*.03;
+        armL.arm.rotation.z=-.20+Math.sin(time*1.5+.6)*.012;
+        armL.elbow.rotation.x=-.22+Math.sin(time*1.5+.4)*.02;
+        armR.arm.rotation.x=-.04+br*.03;
+        armR.arm.rotation.z=.20-Math.sin(time*1.5+.6)*.012;
+        armR.elbow.rotation.x=-.22+Math.sin(time*1.5+.8)*.02;
+        blinkAt(eyes,time,5.1);
+      }
+    }
+
+    return finish({
+      key:'guy', label:'The Guy', file:'the-guy', root:root, pose:pose, blink:eyes,
+      cam:{pos:[3.9,2.75,5.75],target:[0,1.32,0]},
+      facts:'LAHUA hoodie guy · layered black hair · full black beard · light-grey LAHUA hoodie with drawstrings & kangaroo pocket · dark jeans · black/white sneakers',
+      modes:['idle','walk'],
+      mood:{bg:0x0b0e15, hemi:1.15, keyColor:0xffe2c2, key:3.9, keyPos:[3.6,6.6,5.2], rimColor:0x7fb0ff, rim:2.7, rimPos:[-4.6,4.4,-3.6], fillColor:0xffb56a, fill:24, exposure:1.08},
+      animated:[upper,head,eyes[0].mesh,eyes[1].mesh,armL.arm,armL.elbow,armR.arm,armR.elbow,legL.leg,legL.knee,legR.leg,legR.knee]
+    });
+  }
+
   // Order = characters shown in the pack. Engineer + Stickman; the remaining four
   // (worker, driver, kid, grandma, seagull) are added here as they are built and approved.
-  const builders={engineer:buildEngineer,stickman:buildStickman};
-  const order=['engineer','stickman'];
+  const builders={engineer:buildEngineer,stickman:buildStickman,guy:buildGuy};
+  const order=['engineer','stickman','guy'];
 
   return {
     order:order,

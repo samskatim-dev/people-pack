@@ -8,7 +8,7 @@
       "label": "Engineer",
       "file": "engineer.glb",
       "title": "Stylized_Engineer",
-      "bytes": 1841252,
+      "bytes": 1841248,
       "meshes": 87,
       "materials": 31,
       "nodes": 106,
@@ -125,6 +125,68 @@
         "Head_Outline",
         "Skull",
         "Nose"
+      ]
+    },
+    {
+      "key": "guy",
+      "label": "The Guy",
+      "file": "the-guy.glb",
+      "title": "Stylized_TheGuy",
+      "bytes": 2679840,
+      "meshes": 134,
+      "materials": 26,
+      "nodes": 155,
+      "accessors": 536,
+      "parts": 134,
+      "triangles": 103532,
+      "modes": [
+        "idle",
+        "walk"
+      ],
+      "bbox": {
+        "min": [
+          -0.742,
+          -0.001,
+          -0.441
+        ],
+        "max": [
+          0.742,
+          2.686,
+          0.485
+        ]
+      },
+      "camera": {
+        "pos": [
+          3.9,
+          2.75,
+          5.75
+        ],
+        "target": [
+          0,
+          1.32,
+          0
+        ]
+      },
+      "facts": "LAHUA hoodie guy · layered black hair · full black beard · light-grey LAHUA hoodie with drawstrings & kangaroo pocket · dark jeans · black/white sneakers",
+      "nodeNames_sample": [
+        "Jeans_Hips",
+        "Jeans_Fly_Seam",
+        "Jeans_Pocket_Seam_L",
+        "Jeans_Side_Seam_L",
+        "Jeans_Pocket_Seam_R",
+        "Jeans_Side_Seam_R",
+        "Hoodie_Body",
+        "Hoodie_Shoulders",
+        "Hoodie_Belly",
+        "Hoodie_Hem_Rib",
+        "Hoodie_Pocket",
+        "Hoodie_Pocket_Seam_L",
+        "Hoodie_Pocket_Seam_R",
+        "Hood_Back",
+        "Hood_Collar",
+        "Hood_Front_Fold_L",
+        "Hood_Front_Edge_L",
+        "Hood_Front_Fold_R"
       ]
     }
   ]
