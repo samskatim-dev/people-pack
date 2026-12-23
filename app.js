@@ -84,6 +84,7 @@ function selectCharacter(key){
   if(current) scene.remove(current.root);
   current=getInstance(key); currentKey=key;
   current.root.position.set(0,GROUND,0);
+  current.root.quaternion.identity();
   scene.add(current.root);
   camera.position.set(current.cam.pos[0],current.cam.pos[1],current.cam.pos[2]);
   controls.target.set(current.cam.target[0],current.cam.target[1],current.cam.target[2]);
@@ -111,7 +112,7 @@ function applyLoop(){
   requestAnimationFrame(applyLoop);
   const dt=Math.min(clock.getDelta(),.05);
   if(running) t+=dt;
-  if(current && !exporting) current.applyPose(t);
+  if(current && !exporting){ current.applyPose(t); if(current.billboard) current.root.quaternion.copy(camera.quaternion); }
   controls.update();
   renderer.render(scene,camera);
 }
@@ -159,6 +160,7 @@ function exportCurrent(doDownload){
     const snap=inst.snapshot();
     inst.setMode('idle');
     inst.restPose();
+    if(inst.billboard) inst.root.quaternion.identity();
     inst.root.position.set(0,0,0);
     inst.root.updateMatrixWorld(true);
     const done=function(){
@@ -218,7 +220,7 @@ resize();
 // expose for automated checks
 window.__pack={ready:false,keys:order.slice(),select:selectCharacter,setWalk:setWalk,
   exportCurrent:function(){return exportCurrent(false);},
-  state:function(){return {current:currentKey,running:running,walk:walkMode,mode:current?current.getMode():null,glb:window.__lastGlb||null,meshes:current?current.stats.meshes:0,tris:current?current.stats.tris:0};}};
+  state:function(){return {current:currentKey,running:running,walk:walkMode,mode:current?current.getMode():null,billboard:!!(current&&current.billboard),glb:window.__lastGlb||null,meshes:current?current.stats.meshes:0,tris:current?current.stats.tris:0};}};
 
 let startKey=location.hash.replace('#','').replace(/^.*#/,'');
 if(order.indexOf(startKey)<0) startKey=order[0];
