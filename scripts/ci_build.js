@@ -12,13 +12,14 @@ function run(cmd, args) {
 (async () => {
   const deps = require(path.join(root, 'deps.js'));
   await deps.ensureDeps();
-  // Safety patches: make sure people.js has a valid stickman camera and the engineer glint call.
+  // Safety patches: valid stickman camera + engineer glint call.
   const pj = path.join(root, 'people.js');
   let js = fs.readFileSync(pj, 'utf8');
   const orig = js;
-  js = js.replace('cam:{pos:[0,2.65,5.6]}', 'cam:{pos:[3.9,2.65,5.6],target:[0,1.3,0]}');
-  js = js.replace(/elg\(eg,glint,/g, 'ell(eg,glint,');
+  js = js.split('cam:{pos:[0,2.65,5.6]}').join('cam:{pos:[3.9,2.65,5.6],target:[0,1.3,0]}');
+  js = js.split('elg(').join('ell(');
   if (js !== orig) { fs.writeFileSync(pj, js); console.log('patched people.js'); }
+  console.log('remaining elg tokens:', js.split('elg').length - 1);
   run(process.execPath, ['build.js']);
   run(process.execPath, ['export_node.js']);
   run('python3', ['zip_pack.py']);
