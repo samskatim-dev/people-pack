@@ -4428,6 +4428,7 @@ function createPack(THREE){
       key:cfg.key, label:cfg.label, file:cfg.file||cfg.key, title:cfg.root.name, root:cfg.root,
       cam:cfg.cam, facts:cfg.facts, stats:{meshes:meshes,tris:Math.round(tris)},
       modes:cfg.modes||['idle'],
+      billboard:!!cfg.billboard,
       setMode:function(m){ mode=(m==='walk'&&cfg.modes&&cfg.modes.indexOf('walk')>=0)?'walk':'idle'; },
       getMode:function(){ return mode; },
       applyPose:function(time){ cfg.pose(time,mode); },
@@ -4644,10 +4645,112 @@ function createPack(THREE){
     });
   }
 
-  // Order = characters shown in the pack. Engineer approved first; the remaining five
+  // ============================================================ STICKMAN (2D cut-out in the 3D scene)
+  // "فخم ١" / Stickman 2.5D look: flat 2D stick figure (billboarded to the camera on the page) —
+  // big round head with a thick ink outline, dot eyes with glints, brows, small smile,
+  // line torso, articulated line arms and legs with round hands and feet. Unlit flat colours.
+  function buildStickman(){
+    const ink=new THREE.MeshBasicMaterial({color:0x17191e});
+    const faceMat=new THREE.MeshBasicMaterial({color:0xfffaf0});
+    const whiteMat=new THREE.MeshBasicMaterial({color:0xffffff});
+    const blushMat=new THREE.MeshBasicMaterial({color:0xffc9b2});
+    const HEAD_Y=1.56;
+
+    const root=new THREE.Group(); root.name='Stylized_Stickman';
+    const upper=grp(root,'UpperBody',[0,0,0]);
+
+    // torso line
+    capsule(upper,ink,[0,.99,0],.042,.40,{cs:8,rs:20},'Body_Line');
+
+    // head (drawn in front of the torso line)
+    const head=grp(upper,'Head',[0,HEAD_Y,.06]);
+    cyl(head,faceMat,[0,0,0],.40,.40,.03,{rot:[Math.PI/2,0,0],seg:56},'Head_Fill');
+    torus(head,ink,[0,0,0],.40,.05,{rs:12,ts:56},'Head_Outline');
+    const eyes=[];
+    [-1,1].forEach(function(s){
+      const tag=s<0?'L':'R';
+      const eg=grp(head,'Eye_'+tag,[s*.145,.055,.045]);
+      ell(eg,ink,[0,0,0],[.052,.066,.028],22,'Pupil_'+tag);
+      ell(eg,whiteMat,[.017,.02,.03],[.015,.018,.01],12,'Glint_'+tag);
+      eyes.push({mesh:eg,sy:1});
+      capsule(head,ink,[s*.15,.19,.04],.018,.085,{rot:[0,0,s*.06],cs:6,rs:12},'Brow_'+tag);
+      ell(head,blushMat,[s*.235,-.03,.03],[.055,.032,.015],18,'Cheek_'+tag);
+    });
+    torus(head,ink,[0,-.15,.04],.095,.024,{rot:[0,0,-Math.PI*.81],scale:[1,.95,.55],rs:8,ts:28,arc:Math.PI*.62},'Mouth_Smile');
+
+    // articulated line arms
+    function buildArm(side){
+      const s=side==='L'?-1:1;
+      const arm=grp(upper,'Arm_'+side,[s*.05,1.14,.025]);
+      capsule(arm,ink,[0,-.13,0],.034,.20,{cs:8,rs:18},'UpperArm_'+side);
+      const elbow=grp(arm,'Elbow_'+side,[0,-.26,0]);
+      capsule(elbow,ink,[0,-.13,0],.032,.20,{cs:8,rs:18},'Forearm_'+side);
+      ell(elbow,ink,[0,-.285,0],[.078,.078,.05],20,'Hand_'+side);
+      return {arm:arm,elbow:elbow};
+    }
+    const armL=buildArm('L'), armR=buildArm('R');
+
+    // articulated line legs with round feet
+    function buildLeg(side){
+      const s=side==='L'?-1:1;
+      const legG=grp(root,'Leg_'+side,[s*.11,.78,0]);
+      capsule(legG,ink,[0,-.175,0],.038,.274,{cs:8,rs:18},'Thigh_'+side);
+      const knee=grp(legG,'Knee_'+side,[0,-.35,0]);
+      capsule(knee,ink,[0,-.175,0],.036,.278,{cs:8,rs:18},'Shin_'+side);
+      capsule(knee,ink,[s*.055,-.385,.01],.042,.085,{rot:[0,0,Math.PI/2],cs:8,rs:16},'Foot_'+side);
+      return {leg:legG,knee:knee};
+    }
+    const legL=buildLeg('L'), legR=buildLeg('R');
+
+    // base (rest) pose: arms hang slightly out, elbows a touch in
+    armL.arm.rotation.z=-.32; armL.elbow.rotation.z=.16;
+    armR.arm.rotation.z=.32;  armR.elbow.rotation.z=-.16;
+
+    function pose(time,mode){
+      const walking = mode==='walk';
+      const w = time*5.4;
+      if(walking){
+        const sw=Math.sin(w), cw=Math.cos(w);
+        legL.leg.rotation.z= sw*.52; legR.leg.rotation.z=-sw*.52;
+        legL.knee.rotation.z=-cw*.55; legR.knee.rotation.z= cw*.55;
+        upper.position.y=Math.sin(w*2)*.03;
+        upper.rotation.z=sw*.035;
+        head.position.y=HEAD_Y+Math.sin(w*2)*.01;
+        head.rotation.z=-sw*.03;
+        armL.arm.rotation.z=-.32-sw*.46;
+        armR.arm.rotation.z= .32-sw*.46;
+        armL.elbow.rotation.z=.16-Math.max(0,sw)*.22;
+        armR.elbow.rotation.z=-.16+Math.max(0,sw)*.22;
+        blinkAt(eyes,time,3.5);
+      }else{
+        const br=Math.sin(time*1.6);
+        legL.leg.rotation.z=0; legR.leg.rotation.z=0;
+        legL.knee.rotation.z=0; legR.knee.rotation.z=0;
+        upper.position.y=br*.012;
+        upper.rotation.z=Math.sin(time*.9)*.012;
+        head.position.y=HEAD_Y+Math.sin(time*1.6+.3)*.006;
+        head.rotation.z=Math.sin(time*1.7)*.035;
+        armL.arm.rotation.z=-.32+br*.035;
+        armR.arm.rotation.z= .32-br*.035;
+        armL.elbow.rotation.z=.16+Math.sin(time*1.6+.5)*.03;
+        armR.elbow.rotation.z=-.16-Math.sin(time*1.6+.5)*.03;
+        blinkAt(eyes,time,3.5);
+      }
+    }
+
+    return finish({
+      key:'stickman', label:'Stickman', file:'stickman', root:root, pose:pose, blink:eyes,
+      cam:{pos:[3.4,2.25,4.95],target:[0,1.12,0]},
+      facts:'2D stickman in the 3D scene · round head with thick ink outline · dot eyes, brows, smile · line body · articulated line arms and legs · billboarded to camera',
+      modes:['idle','walk'], billboard:true,
+      animated:[upper,head,eyes[0].mesh,eyes[1].mesh,armL.arm,armL.elbow,armR.arm,armR.elbow,legL.leg,legL.knee,legR.leg,legR.knee]
+    });
+  }
+
+  // Order = characters shown in the pack. Engineer + Stickman; the remaining four
   // (worker, driver, kid, grandma, seagull) are added here as they are built and approved.
-  const builders={engineer:buildEngineer};
-  const order=['engineer'];
+  const builders={engineer:buildEngineer,stickman:buildStickman};
+  const order=['engineer','stickman'];
 
   return {
     order:order,

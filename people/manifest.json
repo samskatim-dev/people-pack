@@ -64,6 +64,68 @@
         "Belt_Buckle",
         "Radio_Body"
       ]
+    },
+    {
+      "key": "stickman",
+      "label": "Stickman",
+      "file": "stickman.glb",
+      "title": "Stylized_Stickman",
+      "bytes": 515284,
+      "meshes": 24,
+      "materials": 4,
+      "nodes": 37,
+      "accessors": 96,
+      "parts": 24,
+      "triangles": 20144,
+      "modes": [
+        "idle",
+        "walk"
+      ],
+      "bbox": {
+        "min": [
+          -0.45,
+          0.003,
+          -0.042
+        ],
+        "max": [
+          0.45,
+          2.01,
+          0.145
+        ]
+      },
+      "camera": {
+        "pos": [
+          3.4,
+          2.25,
+          4.95
+        ],
+        "target": [
+          0,
+          1.12,
+          0
+        ]
+      },
+      "facts": "2D stickman in the 3D scene · round head with thick ink outline · dot eyes, brows, smile · line body · articulated line arms and legs · billboarded to camera",
+      "nodeNames_sample": [
+        "Body_Line",
+        "Head_Fill",
+        "Head_Outline",
+        "Pupil_L",
+        "Glint_L",
+        "Eye_L",
+        "Brow_L",
+        "Cheek_L",
+        "Pupil_R",
+        "Glint_R",
+        "Eye_R",
+        "Brow_R",
+        "Cheek_R",
+        "Mouth_Smile",
+        "Head",
+        "UpperArm_L",
+        "Forearm_L",
+        "Hand_L"
+      ]
     }
   ]
 }
