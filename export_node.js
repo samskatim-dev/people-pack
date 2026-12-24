@@ -44,6 +44,7 @@ module.exports = async function exportAll() {
   // eslint-disable-next-line no-eval
   (0, eval)(deps.adaptGltf(deps.readDep('gltf')));
   require(path.join(root, 'people.js'));
+  require(path.join(root, 'gulf.js'));
   const pack = global.PeoplePack.create(T);
   fs.mkdirSync(outDir, { recursive: true });
   const manifest = { name: 'Stylized People Pack', generator: 'procedural three.js builders (offline)', units: 'meters (characters stand on y=0, face +Z)', characters: [] };

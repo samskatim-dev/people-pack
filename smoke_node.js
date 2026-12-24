@@ -39,6 +39,7 @@ THREE.WebGLRenderer = class {
 (0, eval)(deps.adaptOrbit(deps.readDep('orbit')));
 (0, eval)(deps.adaptGltf(deps.readDep('gltf')));
 new Function(fs.readFileSync(path.join(root,'people.js'),'utf8'))();
+new Function(fs.readFileSync(path.join(root,'gulf.js'),'utf8'))();
 new Function(fs.readFileSync(path.join(root,'app.js'),'utf8'))();
 
 (async function(){
