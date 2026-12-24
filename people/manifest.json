@@ -188,6 +188,68 @@
         "Hood_Front_Edge_L",
         "Hood_Front_Fold_R"
       ]
+    },
+    {
+      "key": "gulf",
+      "label": "Gulf",
+      "file": "gulf.glb",
+      "title": "Stylized_Gulf",
+      "bytes": 986008,
+      "meshes": 107,
+      "materials": 11,
+      "nodes": 126,
+      "accessors": 428,
+      "parts": 107,
+      "triangles": 34276,
+      "modes": [
+        "idle",
+        "walk"
+      ],
+      "bbox": {
+        "min": [
+          -0.645,
+          -0.01,
+          -0.407
+        ],
+        "max": [
+          0.645,
+          2.485,
+          0.407
+        ]
+      },
+      "camera": {
+        "pos": [
+          3.9,
+          2.7,
+          5.6
+        ],
+        "target": [
+          0,
+          1.32,
+          0
+        ]
+      },
+      "facts": "Gulf man · white floor-length thobe · white sleeves · red-and-white checked shemagh with black agal · black beard · two dot eyes · brown shoes",
+      "nodeNames_sample": [
+        "Thobe_Body",
+        "Thobe_Shoulders",
+        "Thobe_Hem",
+        "Collar",
+        "Thobe_Placket",
+        "Thobe",
+        "Torso",
+        "Neck",
+        "Skull",
+        "Pupil_L",
+        "Eye_L",
+        "Pupil_R",
+        "Eye_R",
+        "Beard_Main",
+        "Mustache",
+        "Chin_Patch",
+        "Beard",
+        "Shemagh_Top"
+      ]
     }
   ]
 }
